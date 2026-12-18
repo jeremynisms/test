@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your Name — Portfolio</title>
+<meta name="claude:search" content="A personal portfolio website with an introduction, about section, project cards, skills and contact links. The owner can edit every section in a built-in editor and publish the changes. Similar to a resume or personal landing page.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fafaf7;--fg:#1c1c1a;--mut:#6b6b66;--card:#fff;--line:#e4e4de;--acc:#2f5bea;--accfg:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121214;--fg:#efefea;--mut:#9a9a94;--card:#1b1b1e;--line:#2c2c30;--acc:#7b9bff;--accfg:#10131c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121214;--fg:#efefea;--mut:#9a9a94;--card:#1b1b1e;--line:#2c2c30;--acc:#7b9bff;--accfg:#10131c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:0 20px 60px}
+nav{display:flex;gap:18px;padding:22px 0;font-size:14px;color:var(--mut)}
+nav a{color:inherit;text-decoration:none}nav a:hover{color:var(--acc)}
+.hero{padding:56px 0 40px}
+.hero h1{font-size:clamp(2.2rem,7vw,3.6rem);line-height:1.1;margin:0 0 8px}
+.role{color:var(--acc);font-weight:600;font-size:1.15rem;margin:0 0 14px}
+.tag{color:var(--mut);max-width:560px;margin:0 0 22px}
+.btn{display:inline-block;background:var(--acc);color:var(--accfg);border:0;border-radius:8px;padding:10px 18px;font:600 15px system-ui;text-decoration:none;cursor:pointer}
+.btn.o{background:transparent;color:var(--fg);border:1px solid var(--line)}
+section{padding:34px 0;border-top:1px solid var(--line)}
+h2{font-size:1.3rem;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h3{margin:0 0 6px;font-size:1.05rem}.card p{margin:0 0 10px;color:var(--mut);font-size:.95rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px}
+.card a{color:var(--acc);font-weight:600;font-size:14px;text-decoration:none}
+footer{color:var(--mut);font-size:13px;padding-top:30px}
+#fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 4px 14px #0003}
+#panel{position:fixed;top:0;right:0;bottom:0;width:min(430px,100%);background:var(--bg);border-left:1px solid var(--line);z-index:9;overflow:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:-8px 0 30px #0003}
+#panel h3{margin:0 0 12px}
+#panel label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+#panel input,#panel textarea{width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:15px system-ui}
+#panel textarea{min-height:80px;resize:vertical}
+.pj{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}
+.row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+#msg{font-size:13px;color:var(--mut);margin-top:10px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="editor"></div>
+<script type="application/json" id="data">{"name":"Your Name","role":"Your Role / Profession","tagline":"A short line about what you do and what you care about.","about":"Write a few sentences about your background, experience and what you are looking for. Click Edit (visible only to you) to replace this text.","email":"you@example.com","github":"","linkedin":"","skills":"Skill One, Skill Two, Skill Three","projects":[{"title":"Project One","desc":"A short description of what you built and the result.","url":"","tags":"Tag, Tag"},{"title":"Project Two","desc":"Another project you are proud of.","url":"","tags":"Tag, Tag"}]}</script>
+<script>
+const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const safe=u=>/^https:\/\//.test(u||'')?u:null;
+const list=s=>(s||'').split(',').map(x=>x.trim()).filter(Boolean);
+let S=JSON.parse(document.getElementById('data').textContent);
+const app=document.getElementById('app');
+function link(t,u,c){const a=$('a',c,t);a.href=u;a.target='_blank';a.rel='noopener';return a}
+function render(){
+  document.title=S.name+' — Portfolio';app.innerHTML='';
+  const m=$('main');
+  const nav=$('nav');[['About','#about'],['Projects','#projects'],['Skills','#skills'],['Contact','#contact']].forEach(([t,h])=>{const a=$('a',0,t);a.href=h;nav.append(a)});
+  const hero=$('div','hero');hero.append($('h1',0,S.name),$('p','role',S.role),$('p','tag',S.tagline));
+  const c=$('a','btn','Get in touch');c.href='#contact';hero.append(c);
+  m.append(nav,hero);
+  const sec=(id,t)=>{const s=$('section');s.id=id;s.append($('h2',0,t));m.append(s);return s};
+  sec('about','About').append($('p',0,S.about));
+  const pr=sec('projects','Projects'),g=$('div','grid');
+  S.projects.forEach(p=>{const d=$('div','card');d.append($('h3',0,p.title),$('p',0,p.desc));
+    const ch=$('div','chips');list(p.tags).forEach(t=>ch.append($('span','chip',t)));if(ch.children.length)d.append(ch);
+    const u=safe(p.url);if(u){const w=$('p');w.style.margin='10px 0 0';w.append(link('View project →',u));d.append(w)}
+    g.append(d)});
+  pr.append(g);
+  const sk=sec('skills','Skills'),ch=$('div','chips');list(S.skills).forEach(t=>ch.append($('span','chip',t)));sk.append(ch);
+  const ct=sec('contact','Contact'),r=$('div','chips');
+  if(S.email){const a=$('a','btn','Email me');a.href='mailto:'+S.email;r.append(a)}
+  [['GitHub',S.github],['LinkedIn',S.linkedin]].forEach(([t,u])=>{const s=safe(u);if(s)r.append(link(t,s,'btn o'))});
+  ct.append(r);
+  m.append($('footer',0,'© '+new Date().getFullYear()+' '+S.name));
+  app.append(m);
+}
+render();
+
+function field(box,label,key,multi,obj){
+  const l=$('label',0,label),i=$(multi?'textarea':'input');i.value=obj[key]||'';
+  i.oninput=()=>{obj[key]=i.value;render()};box.append(l,i);
+}
+async function openEditor(artifact){
+  const ed=document.getElementById('editor');ed.innerHTML='';
+  const p=$('div');p.id='panel';ed.append(p);
+  const draw=()=>{
+    p.innerHTML='';p.append($('h3',0,'Edit your portfolio'));
+    [['Name','name'],['Role','role'],['Tagline','tagline'],['Email','email'],['GitHub URL (https://…)','github'],['LinkedIn URL (https://…)','linkedin'],['Skills (comma separated)','skills']].forEach(([l,k])=>field(p,l,k,0,S));
+    field(p,'About','about',1,S);
+    p.append($('h3',0,'Projects')).style.marginTop='22px';
+    S.projects.forEach((pj,n)=>{const b=$('div','pj');
+      field(b,'Title','title',0,pj);field(b,'Description','desc',1,pj);field(b,'Link (https://…)','url',0,pj);field(b,'Tags (comma separated)','tags',0,pj);
+      const x=$('button','btn o','Remove');x.style.marginTop='10px';x.onclick=()=>{S.projects.splice(n,1);render();draw()};b.append(x);p.append(b)});
+    const add=$('button','btn o','+ Add project');add.style.marginTop='12px';add.onclick=()=>{S.projects.push({title:'New project',desc:'',url:'',tags:''});render();draw()};p.append(add);
+    const row=$('div','row'),sv=$('button','btn','Save & publish'),cl=$('button','btn o','Close');
+    const msg=$('div');msg.id='msg';
+    cl.onclick=()=>{ed.innerHTML='';mountFab(artifact)};
+    sv.onclick=async()=>{
+      sv.disabled=true;msg.textContent='Publishing…';
+      try{
+        const c=document.documentElement.cloneNode(true);
+        c.querySelector('#app').innerHTML='';c.querySelector('#editor').innerHTML='';
+        c.querySelector('title').textContent=S.name+' — Portfolio';
+        c.querySelector('#data').textContent=JSON.stringify(S).replace(/</g,'\\u003c');
+        await artifact.publish('<!DOCTYPE html>\n'+c.outerHTML);
+      }catch(e){msg.textContent='Could not publish: '+(e&&e.message||e.code||'try again');sv.disabled=false}
+    };
+    row.append(sv,cl);p.append(row,msg);
+  };
+  draw();
+}
+function mountFab(artifact){
+  const ed=document.getElementById('editor');ed.innerHTML='';
+  const b=$('button','btn','✎ Edit');b.id='fab';b.onclick=()=>openEditor(artifact);ed.append(b);
+}
+(async()=>{
+  try{
+    const user=await claude.use('user'),artifact=await claude.use('artifact');
+    if(user&&artifact&&await user.isOwner())mountFab(artifact);
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
