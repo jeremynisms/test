@@ -28,7 +28,12 @@ h2{font-size:1.25rem;letter-spacing:-.02em;margin:0 0 16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
 .card:hover{transform:translateY(-3px);border-color:var(--acc);box-shadow:0 12px 28px rgba(26,48,58,.07)}
+.card.featured{grid-column:1/-1}
 .card h3{margin:0 0 6px;font-size:1.05rem}.card p{margin:0 0 10px;color:var(--mut);font-size:.95rem}
+.project-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.project-image{display:block;aspect-ratio:1.55;overflow:hidden;border-radius:10px;background:var(--line)}
+.project-image img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .2s ease}
+.project-image:hover img{transform:scale(1.04)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:rgba(63,113,132,.07);border:1px solid rgba(63,113,132,.16);border-radius:999px;padding:4px 12px;font-size:13px}
 .card a{color:var(--acc);font-weight:600;font-size:14px;text-decoration:none}
@@ -43,16 +48,17 @@ footer{color:var(--mut);font-size:13px;padding-top:30px}
 .row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 #msg{font-size:13px;color:var(--mut);margin-top:10px}
 :focus-visible{outline:3px solid rgba(63,113,132,.45);outline-offset:3px;border-radius:4px}
-@media(max-width:600px){main{padding:0 20px 52px}nav{gap:18px;padding:18px 0}.hero{padding:54px 8px 48px}section{padding:30px 0}.grid{grid-template-columns:1fr}}
+@media(max-width:600px){main{padding:0 20px 52px}nav{gap:18px;padding:18px 0}.hero{padding:54px 8px 48px}section{padding:30px 0}.grid{grid-template-columns:1fr}.project-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="editor"></div>
-<script type="application/json" id="data">{"name":"Jeremie Sevilla","role":"Graphic Artist/ Software Engineer","tagline":"Graphic designer turning ideas into bold visuals.","about":"I'm Jeremy, a Graphic Designer and website developer based in the Philippines. I've built websites and small apps for students and local businesses, and I enjoy turning rough ideas into something simple and useful. I work mostly with HTML, CSS and JavaScript , Adobe Illustrator , Adobe Photoshop, Indesign and Canva. I'm currently open to freelance projects and entry-level roles, so feel free to get in touch.","email":"sevillajeremy23@gmail.com","github":"https://github.com/jeremynisms","linkedin":"https://www.linkedin.com/in/jeremy-sevilla-71a557151/","skills":"HTML, CSS, JavaScript, React, Git, Responsive Design,Photoshop, Illustrator, Figma, Branding, Layout, Typography,Premiere Pro, After Effects, Color Grading, Motion Graphics, Storytelling,Python, Excel, Research, Writing, Teamwork, Problem Solving","projects":[]}</script>
+<script type="application/json" id="data">{"name":"Jeremie Sevilla","role":"Graphic Artist/ Software Engineer","tagline":"Graphic designer turning ideas into bold visuals.","about":"I'm Jeremy, a Graphic Designer and website developer based in the Philippines. I've built websites and small apps for students and local businesses, and I enjoy turning rough ideas into something simple and useful. I work mostly with HTML, CSS and JavaScript , Adobe Illustrator , Adobe Photoshop, Indesign and Canva. I'm currently open to freelance projects and entry-level roles, so feel free to get in touch.","email":"sevillajeremy23@gmail.com","github":"https://github.com/jeremynisms","linkedin":"https://www.linkedin.com/in/jeremy-sevilla-71a557151/","skills":"HTML, CSS, JavaScript, React, Git, Responsive Design,Photoshop, Illustrator, Figma, Branding, Layout, Typography,Premiere Pro, After Effects, Color Grading, Motion Graphics, Storytelling,Python, Excel, Research, Writing, Teamwork, Problem Solving","projects":[{"title":"UnderDog Bully Camp — Brand Identity","desc":"A bold visual identity concept for UnderDog Bully Camp, featuring a custom bulldog emblem and gold-and-black branding across promotional graphics, apparel, and mockups.","url":"","tags":"Brand Identity, Logo Design, Graphic Design, Mockups","images":[{"src":"assets/underdog/ads.jpg","alt":"UnderDog Bully Camp poster displayed in an outdoor advertising mockup"},{"src":"assets/underdog/logo-artwork.png","alt":"Gold bulldog mascot and UnderDog Bully Camp logo artwork"},{"src":"assets/underdog/flatlay.jpg","alt":"UnderDog Bully Camp branding shown on a product flatlay"},{"src":"assets/underdog/glass-sign.jpg","alt":"UnderDog Bully Camp logo applied to a glass sign"},{"src":"assets/underdog/laptop-mockup.jpg","alt":"UnderDog Bully Camp branding presented on a laptop mockup"},{"src":"assets/underdog/shirt.jpg","alt":"UnderDog Bully Camp branded shirt and hang tag mockup"}]}]}</script>
 <script>
 const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const safe=u=>/^https:\/\//.test(u||'')?u:null;
+const imagePath=u=>/^assets\/[a-z0-9._/-]+$/i.test(u||'')?u:null;
 const list=s=>(s||'').split(',').map(x=>x.trim()).filter(Boolean);
 let S=JSON.parse(document.getElementById('data').textContent);
 const app=document.getElementById('app');
@@ -67,7 +73,8 @@ function render(){
   const sec=(id,t)=>{const s=$('section');s.id=id;s.append($('h2',0,t));m.append(s);return s};
   sec('about','About').append($('p',0,S.about));
   const pr=sec('projects','Projects'),g=$('div','grid');
-  S.projects.forEach(p=>{const d=$('div','card');d.append($('h3',0,p.title),$('p',0,p.desc));
+  S.projects.forEach(p=>{const d=$('div','card');if(p.images&&p.images.length)d.classList.add('featured');d.append($('h3',0,p.title),$('p',0,p.desc));
+    if(Array.isArray(p.images)&&p.images.length){const gallery=$('div','project-gallery');p.images.forEach(image=>{const src=imagePath(image.src);if(!src)return;const a=$('a','project-image');a.href=src;a.target='_blank';a.rel='noopener';const img=document.createElement('img');img.src=src;img.alt=image.alt||p.title;img.loading='lazy';img.decoding='async';a.append(img);gallery.append(a)});if(gallery.children.length)d.append(gallery)}
     const ch=$('div','chips');list(p.tags).forEach(t=>ch.append($('span','chip',t)));if(ch.children.length)d.append(ch);
     const u=safe(p.url);if(u){const w=$('p');w.style.margin='10px 0 0';w.append(link('View project →',u));d.append(w)}
     g.append(d)});
